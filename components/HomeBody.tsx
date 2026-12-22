@@ -1,14 +1,8 @@
 import React, {useState} from 'react';
-import {ToastAndroid} from 'react-native';
-import axios from 'axios';
-import {URI} from '../config';
+import {getProduct, SessionExpiredError} from '../api';
+import {showError, showMessage} from '../message';
 import HomeBodyContent from './HomeBodyContent';
 import BarcodeScanner from './BarcodeScanner';
-
-interface ScanResponse {
-  data: {Errors: string[]; Product: {name: string}};
-  status: number;
-}
 
 interface HomeBodyProps {
   token: string;
@@ -17,49 +11,36 @@ interface HomeBodyProps {
 
 export default function HomeBody({token, onLogout}: HomeBodyProps) {
   const [showScanner, setShowScanner] = useState(false);
-  const [loadingSendBarcode, setLoadingSendBarcode] = useState(false);
+  const [loading, setLoading] = useState(false);
 
-  const sendBarcode = async (scannedBarcode: string) => {
-    setLoadingSendBarcode(true);
-    closeCamera();
-    const headers = {
-      headers: {'Content-Type': 'application/json', Authorization: token},
-    };
-    const {data, status}: ScanResponse = await axios.post(
-      `${URI}/scanner`,
-      {scannedBarcode},
-      headers,
-    );
-    if (status === 401) onLogout();
-    else
-      ToastAndroid.showWithGravity(
-        data.Errors?.length
-          ? data.Errors.join(' ')
-          : `${data.Product?.name || 'Producto'} escaneado!`,
-        ToastAndroid.LONG,
-        ToastAndroid.CENTER,
-      );
-    setLoadingSendBarcode(false);
-  };
-
-  const closeCamera = async () => {
+  const handleBarcodeRead = async (barcode: string) => {
     setShowScanner(false);
+    setLoading(true);
+    try {
+      const {Product} = await getProduct(barcode, token);
+      showMessage(`${Product?.name || 'Producto'} escaneado!`);
+    } catch (error) {
+      showError(error);
+      if (error instanceof SessionExpiredError) {
+        onLogout();
+        return;
+      }
+    }
+    setLoading(false);
   };
 
-  const openCamera = () => {
-    setShowScanner(true);
-  };
-
+  if (showScanner) {
+    return (
+      <BarcodeScanner
+        closeCamera={() => setShowScanner(false)}
+        onBarcodeRead={handleBarcodeRead}
+      />
+    );
+  }
   return (
-    <>
-      {showScanner ? (
-        <BarcodeScanner closeCamera={closeCamera} onBarcodeRead={sendBarcode} />
-      ) : (
-        <HomeBodyContent
-          loadingScan={loadingSendBarcode}
-          openCamera={openCamera}
-        />
-      )}
-    </>
+    <HomeBodyContent
+      loadingScan={loading}
+      openCamera={() => setShowScanner(true)}
+    />
   );
 }

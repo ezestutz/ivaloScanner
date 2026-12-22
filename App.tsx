@@ -27,7 +27,9 @@ export default function App() {
       setLoadingToken(true);
       const oldToken = await EncryptedStorage.getItem('TOKEN');
       const oldUserName = await EncryptedStorage.getItem('USER');
-      if (oldToken && oldUserName) login(oldToken, oldUserName);
+      if (oldToken && oldUserName) {
+        login(oldToken, oldUserName);
+      }
       setLoadingToken(false);
     };
     autoLogin();

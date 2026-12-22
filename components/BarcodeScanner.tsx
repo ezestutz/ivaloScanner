@@ -22,7 +22,9 @@ export default function BarcodeScanner({
 }: BarcodeScannerProps) {
   const handleCodeScan = (e: BarCodeReadEvent) => {
     // Send code only if its barcode
-    if (!invalidCodeTypes.includes(e.type)) onBarcodeRead(e.data);
+    if (!invalidCodeTypes.includes(e.type)) {
+      onBarcodeRead(e.data);
+    }
   };
   return (
     <View style={styles.container}>

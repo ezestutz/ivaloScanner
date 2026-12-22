@@ -15,10 +15,12 @@
     "axios": "^0.27.2",
     "react": "18.0.0",
     "react-native": "0.69.1",
+    "react-native-camera": "^4.2.1",
     "react-native-encrypted-storage": "^4.0.2",
     "react-native-modal-selector": "^2.1.1",
-    "react-native-svg": "^12.3.0",
-    "react-native-vector-icons": "^9.2.0"
+    "react-native-permissions": "^3.10.1",
+    "react-native-qrcode-scanner": "^1.5.5",
+    "react-native-svg": "^12.3.0"
   },
   "devDependencies": {
     "@babel/core": "^7.18.6",
