@@ -25,9 +25,15 @@ export default function App() {
   useEffect(() => {
     const autoLogin = async () => {
       setLoadingToken(true);
-      const oldToken = await EncryptedStorage.getItem('TOKEN');
-      const oldUserName = await EncryptedStorage.getItem('USER');
-      if (oldToken && oldUserName) login(oldToken, oldUserName);
+      try {
+        const oldToken = await EncryptedStorage.getItem('TOKEN');
+        const oldUserName = await EncryptedStorage.getItem('USER');
+        if (oldToken && oldUserName) {
+          login(oldToken, oldUserName);
+        }
+      } catch {
+        // The saved session can't be read, so the person logs in again
+      }
       setLoadingToken(false);
     };
     autoLogin();

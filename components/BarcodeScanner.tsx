@@ -10,11 +10,10 @@ interface BarcodeScannerProps {
   onBarcodeRead: (barcode: string) => void;
 }
 
-const invalidCodeTypes: BarCodeReadEvent['type'][] = [
-  'aztec',
-  'datamatrix',
-  'qr',
-];
+// The event brings the platform's own name for each type ("QR_CODE" on
+// Android), so it has to be compared with the values of these constants.
+const {aztec, datamatrix, qr} = RNCamera.Constants.BarCodeType;
+const invalidCodeTypes = [aztec, datamatrix, qr];
 
 export default function BarcodeScanner({
   closeCamera,
@@ -22,7 +21,9 @@ export default function BarcodeScanner({
 }: BarcodeScannerProps) {
   const handleCodeScan = (e: BarCodeReadEvent) => {
     // Send code only if its barcode
-    if (!invalidCodeTypes.includes(e.type)) onBarcodeRead(e.data);
+    if (!invalidCodeTypes.includes(e.type)) {
+      onBarcodeRead(e.data);
+    }
   };
   return (
     <View style={styles.container}>
@@ -32,6 +33,8 @@ export default function BarcodeScanner({
       <QRCodeScanner
         containerStyle={styles.preview}
         onRead={handleCodeScan}
+        reactivate
+        reactivateTimeout={1000}
         flashMode={RNCamera.Constants.FlashMode.off}
       />
     </View>
